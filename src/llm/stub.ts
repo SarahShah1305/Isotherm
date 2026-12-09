@@ -1,0 +1,2 @@
+import type { Brief } from '../core/types.js'; import type { NarrativeProvider } from './provider.js';
+export class StubProvider implements NarrativeProvider {async writeNarrative(brief:Brief):Promise<string>{const peak=brief.insights.find(i=>i.id==='peak-temperature');return peak?`${peak.description}: ${peak.value}°C. These fixture readings are illustrative.`:'Review local conditions using the cited readings.';}}
