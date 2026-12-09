@@ -1,0 +1,2 @@
+import { describe,it,expect } from 'vitest'; import { MockProvider } from '../src/fortyguard/mock.js';
+describe('MockProvider',()=>{it('returns validated hourly readings with provenance',async()=>{const rows=await new MockProvider().hourly({name:'Seattle Distribution Hub',lat:47.6062,lon:-122.3321,inferred:false});expect(rows.length).toBe(12);expect(rows[0]?.provenance.source).toBe('mock');expect(rows[0]?.temperatureC).toBe(18.2);});});
