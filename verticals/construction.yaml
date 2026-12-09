@@ -1,0 +1,8 @@
+id: construction
+displayName: Construction
+temperatureThresholdC: 30
+sensitiveHours: [11, 12, 13, 14, 15, 16]
+tone: Safety-focused and practical.
+recommendations:
+  - Review outdoor work timing during the hottest hours.
+emailSubject: Heat conditions near {{company}} sites

@@ -1,0 +1,9 @@
+id: logistics
+displayName: Logistics & Warehousing
+thresholdC: 30
+sensitiveHours: [12, 13, 14, 15, 16]
+tone: Practical and operational, focused on worker comfort and facility planning.
+recommendations:
+  - Review cooling and shade coverage during the hottest operating window.
+  - Compare dock schedules with observed site temperatures.
+emailSubject: A local heat snapshot for {{company}}

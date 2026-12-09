@@ -1,0 +1,8 @@
+id: events
+displayName: Events & Venues
+thresholdC: 30
+sensitiveHours: [12, 13, 14, 15, 16]
+tone: Guest comfort focused.
+recommendations:
+  - Review shade and hydration coverage for peak attendance periods.
+emailSubject: Local heat context for {{company}} events
