@@ -5,6 +5,7 @@ Run n8n locally with `npx n8n` or the official Docker image. Import these JSON f
 ## Credentials and setup
 
 - Build and start Isotherm HTTP service with `npm run build` and `ISOTHERM_WEBHOOK_SECRET=your-local-secret npm run start:http` (listens on port 3000 by default). Set the same secret in n8n.
+- For `mcp-agent-demo.workflow.json`, also run `ISOTHERM_WEBHOOK_SECRET=your-local-secret npm run start:mcp:http` (port 3001, Streamable HTTP at `/mcp`). Configure the MCP Client Tool with a Generic Header Auth credential whose header is `x-isotherm-secret`. The stdio MCP server remains the preferred transport for Claude Code, Cursor, and Codex.
 - Create an n8n Header Auth credential if you prefer credential storage. Use the header name `x-isotherm-secret`; never put the secret in a committed workflow export. The examples currently use an environment expression as a placeholder; ensure your n8n configuration permits it.
 - Isotherm generation uses mock mode by default. Slack, email, and Google Sheets are optional and not required by the files here. The default notification/log path is the n8n execution log/console. Local JSONL run records are written by Isotherm to `out/runs.jsonl`.
 - No FortyGuard credential is needed for mock workflows.
@@ -13,9 +14,9 @@ Run n8n locally with `npx n8n` or the official Docker image. Import these JSON f
 
 - `isotherm.workflow.json`: webhook → HTTP generation → response shape check → human Wait step → approval HTTP call → console log, with a failure output.
 - `mcp-health-monitor.workflow.json`: daily schedule and manual webhook → mock generation → response shape/latency validation → console log, with a failure output. The LLM summary and notification integrations are optional additions.
-- `mcp-agent-demo.workflow.json`: AI Agent with an MCP Client Tool targeting the Isotherm MCP endpoint, plus an optional MCP Server Trigger example.
+- `mcp-agent-demo.workflow.json`: AI Agent with local Ollama and an MCP Client Tool targeting the Isotherm HTTP MCP bridge, plus an optional MCP Server Trigger example.
 
-The MCP Client Tool currently supports external MCP servers; the MCP Server Trigger exists in n8n docs. Exact node parameter schemas change across releases. After import, select the MCP transport and URL using your installed node UI, connect credentials/model nodes, and verify HTTP/MCP URLs from n8n's network namespace. A container may need `host.docker.internal` rather than `localhost`.
+The MCP Client Tool supports remote MCP servers; the MCP Server Trigger exists in n8n docs. Exact node parameter schemas change across releases. After import, select the MCP transport and URL using your installed node UI, connect credentials/model nodes, and verify HTTP/MCP URLs from n8n's network namespace. A container may need `host.docker.internal` rather than `localhost`. Ollama must be installed locally with the `llama3.2` model pulled; this keeps the AI Agent example on a free local model.
 
 ## Import checklist
 
