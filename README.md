@@ -1,6 +1,6 @@
 # Isotherm
 
-Isotherm is an open-source demo project by Syeda Sara Shah for the FortyGuard AI Automation Intern application. It helps sales and developer-relations teams turn site locations into a branded, printable heat brief and a human-reviewed outreach email draft.
+Isotherm is an open-source demo project. It helps sales and developer-relations teams turn site locations into a branded, printable heat brief and a human-reviewed outreach email draft.
 
 An **isotherm** is a line connecting points of equal temperature. Isotherm uses this idea to make local temperature context easier to explore.
 
