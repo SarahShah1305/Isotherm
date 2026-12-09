@@ -4,11 +4,17 @@ Build first with `npm run build`. MCP configuration formats change; check each c
 
 ## Isotherm MCP
 
-Claude Code: `claude mcp add isotherm -- node /absolute/path/to/isotherm/dist/mcp/server.js`.
+Claude Code: `claude mcp add isotherm -- node /absolute/path/to/isotherm/dist/src/mcp/server.js`.
 
-Cursor: add an `mcpServers.isotherm` entry to `.cursor/mcp.json`, using the absolute built server path. Codex: configure `~/.codex/config.toml` with `[mcp_servers.isotherm]` and `command = "node"`, `args = ["/absolute/path/to/isotherm/dist/mcp/server.js"]`.
+Cursor: add an `mcpServers.isotherm` entry to `.cursor/mcp.json`, using the absolute built server path. Codex: configure `~/.codex/config.toml` with `[mcp_servers.isotherm]` and `command = "node"`, `args = ["/absolute/path/to/isotherm/dist/src/mcp/server.js"]`.
 
 The server exposes `generate_heat_brief`, `compare_locations`, `best_time_window`, and `list_verticals`. It currently uses the offline MockProvider.
+
+For n8n's remote MCP Client Tool, use the optional local Streamable HTTP adapter: set `ISOTHERM_WEBHOOK_SECRET`, then run `npm run build && npm run start:mcp:http`. It serves `http://localhost:3001/mcp` and requires the `x-isotherm-secret` header. The adapter exposes the same mock-backed tools; keep it on a trusted local network.
+
+## Official FortyGuard remote MCP
+
+The official docs currently list `https://tos-mcp.app.fortyguard.com/mcp`, Streamable HTTP, and `Authorization: Bearer <FORTYGUARD_API_KEY>`. Its `env_params` tool is direct and takes latitude, longitude, reference temperature, date/time selection, and optional analyses. The published docs don't specify the complete nested time selection or result schema needed for Isotherm's provider contract. This project does not connect to it from the pipeline until those schemas are verified. Check the [current official tool docs](https://docs-api.fortyguard.com/docs/mcp-tools) before using it.
 
 ## External MCPs
 

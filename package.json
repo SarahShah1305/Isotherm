@@ -7,7 +7,7 @@
   "author": "Syeda Sara Shah",
   "license": "MIT",
   "bin": {
-    "isotherm": "dist/cli/index.js"
+    "isotherm": "dist/src/cli/index.js"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
@@ -16,8 +16,9 @@
     "format": "prettier --write .",
     "demo": "tsx src/cli/index.ts generate --company 'Demo Logistics' --vertical logistics",
     "dev": "tsx src/cli/index.ts",
-    "start:mcp": "node dist/mcp/server.js",
-    "start:http": "node dist/server/http.js"
+    "start:mcp": "node dist/src/mcp/server.js",
+    "start:http": "node dist/src/server/http.js",
+    "start:mcp:http": "node dist/src/mcp/http.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.1",

@@ -1,1 +1,1 @@
-{"mcpServers":{"isotherm":{"command":"node","args":["/ABSOLUTE/PATH/TO/isotherm/dist/mcp/server.js"]}}}
+{"mcpServers":{"isotherm":{"command":"node","args":["/ABSOLUTE/PATH/TO/isotherm/dist/src/mcp/server.js"]}}}
