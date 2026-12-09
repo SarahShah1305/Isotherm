@@ -1,0 +1,13 @@
+{
+  "name":"Isotherm MCP health monitor",
+  "nodes":[
+    {"parameters":{"rule":{"interval":[{"field":"days","daysInterval":1}]}},"id":"daily","name":"Daily schedule","type":"n8n-nodes-base.scheduleTrigger","typeVersion":1.2,"position":[0,0]},
+    {"parameters":{"httpMethod":"POST","path":"isotherm-health","responseMode":"onReceived","options":{}},"id":"manual","name":"Manual trigger","type":"n8n-nodes-base.webhook","typeVersion":2,"position":[0,180]},
+    {"parameters":{"method":"POST","url":"http://localhost:3000/webhook/generate","sendHeaders":true,"headerParameters":{"parameters":[{"name":"x-isotherm-secret","value":"={{$env.ISOTHERM_WEBHOOK_SECRET}}"}]},"sendBody":true,"specifyBody":"json","jsonBody":"={{ {companyName:'Isotherm Health Check',vertical:'logistics'} }}","options":{}},"id":"generate","name":"Mock health call","type":"n8n-nodes-base.httpRequest","typeVersion":4.2,"position":[240,80]},
+    {"parameters":{"jsCode":"const r=$input.first().json; const valid=Boolean(r.runId && r.summary && r.files); const latencyMs=$execution.duration ?? null; if (!valid) throw new Error('Invalid Isotherm response shape'); return [{json:{healthy:true,latencyMs,runId:r.runId,summary:r.summary,checkedAt:new Date().toISOString()}}];"},"id":"validate","name":"Validate shape and latency","type":"n8n-nodes-base.code","typeVersion":2,"position":[480,80]},
+    {"parameters":{"jsCode":"console.log(JSON.stringify({event:'isotherm_mcp_health',...$json})); return $input.all();"},"id":"notify-log","name":"Console notification and log","type":"n8n-nodes-base.code","typeVersion":2,"position":[720,80]},
+    {"parameters":{"jsCode":"console.error(JSON.stringify({event:'isotherm_mcp_health_error',error:$json.error ?? $json.message})); return $input.all();"},"id":"error","name":"Error branch","type":"n8n-nodes-base.code","typeVersion":2,"position":[480,260]}
+  ],
+  "connections":{"Daily schedule":{"main":[[{"node":"Mock health call","type":"main","index":0}]]},"Manual trigger":{"main":[[{"node":"Mock health call","type":"main","index":0}]]},"Mock health call":{"main":[[{"node":"Validate shape and latency","type":"main","index":0}],[{"node":"Error branch","type":"main","index":0}]]},"Validate shape and latency":{"main":[[{"node":"Console notification and log","type":"main","index":0}]]}},
+  "active":false,"settings":{"executionOrder":"v1"},"versionId":"isotherm-health-v1","meta":{"templateCredsSetupCompleted":false},"tags":[]
+}

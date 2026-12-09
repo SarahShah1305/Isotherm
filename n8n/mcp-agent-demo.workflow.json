@@ -1,0 +1,13 @@
+{
+  "name":"Isotherm MCP agent demo",
+  "nodes":[
+    {"parameters":{"public":true,"initialNodes":[]},"id":"chat","name":"When chat message received","type":"@n8n/n8n-nodes-langchain.chatTrigger","typeVersion":1.1,"position":[0,0]},
+    {"parameters":{"options":{"systemMessage":"Use Isotherm tools for temperature facts. Never invent temperatures; cite the provenance IDs returned by tools."}},"id":"agent","name":"Isotherm AI Agent","type":"@n8n/n8n-nodes-langchain.agent","typeVersion":2,"position":[260,0]},
+    {"parameters":{"modelName":"gpt-4o-mini","options":{}},"id":"model","name":"Optional chat model","type":"@n8n/n8n-nodes-langchain.lmChatOpenAi","typeVersion":1.2,"position":[240,220]},
+    {"parameters":{"endpointUrl":"http://host.docker.internal:3001/mcp","serverTransport":"httpStreamableHttp","options":{}},"id":"mcp-client","name":"Isotherm MCP Client Tool","type":"@n8n/n8n-nodes-langchain.toolMcp","typeVersion":1,"position":[500,220]},
+    {"parameters":{"path":"isotherm-health-tool","authentication":"none","options":{}},"id":"mcp-trigger","name":"Optional MCP Server Trigger","type":"@n8n/n8n-nodes-langchain.mcpTrigger","typeVersion":1,"position":[0,440]},
+    {"parameters":{"toolDescription":"Return a local Isotherm mock health check summary.","method":"GET","url":"http://host.docker.internal:3000/health","options":{}},"id":"health-tool","name":"Health check tool","type":"n8n-nodes-base.httpRequestTool","typeVersion":1,"position":[260,440]}
+  ],
+  "connections":{"When chat message received":{"main":[[{"node":"Isotherm AI Agent","type":"main","index":0}]]},"Isotherm AI Agent":{"main":[[]]},"Optional MCP Server Trigger":{"main":[[{"node":"Health check tool","type":"main","index":0}]]},"Optional chat model":{"ai_languageModel":[[{"node":"Isotherm AI Agent","type":"ai_languageModel","index":0}]]},"Isotherm MCP Client Tool":{"ai_tool":[[{"node":"Isotherm AI Agent","type":"ai_tool","index":0}]]},"Health check tool":{"ai_tool":[[]]}},
+  "active":false,"settings":{"executionOrder":"v1"},"versionId":"isotherm-agent-v1","meta":{"templateCredsSetupCompleted":false},"tags":[]
+}

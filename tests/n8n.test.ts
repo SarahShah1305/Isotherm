@@ -1,0 +1,3 @@
+import {describe,it,expect} from 'vitest';import {readFile} from 'node:fs/promises';
+const files=['isotherm.workflow.json','mcp-health-monitor.workflow.json','mcp-agent-demo.workflow.json'];
+describe('n8n workflow examples',()=>{for(const file of files)it(`${file} is valid JSON with resolvable connection nodes`,async()=>{const wf=JSON.parse(await readFile(`n8n/${file}`,'utf8')) as {nodes:Array<{name:string}>;connections:Record<string,{main?:Array<Array<{node:string}>>}>};const names=new Set(wf.nodes.map(n=>n.name));for(const [from,connection] of Object.entries(wf.connections)){expect(names.has(from)).toBe(true);for(const output of connection.main??[])for(const target of output)expect(names.has(target.node)).toBe(true);}});});
