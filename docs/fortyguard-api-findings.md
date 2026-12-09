@@ -34,4 +34,4 @@ Public projects report additional endpoint shapes, async behavior, 24-hour resul
 - Endpoint-specific credit cost, free-tier allowance, rate limits, retry headers, and whether 402 is used.
 - A verified hourly forecast/history provider contract for this project.
 
-No real FortyGuard HTTP or MCP client is implemented. All FortyGuard-specific behavior must remain in `src/fortyguard/`. Current generation uses `MockProvider`. A real integration needs a captured, redacted sample response and schema verification before implementation. Do not make billable POST calls until the user confirms the specific call.
+The FortyGuard client in `src/fortyguard/client.ts` currently performs only authenticated remote MCP initialization and `tools/list` for `isotherm check-api`. It does not invoke analysis tools. Generation still uses `MockProvider`. A real reading integration needs a captured, redacted sample response and schema verification before implementation. Do not make billable POST calls until the user confirms the specific call.

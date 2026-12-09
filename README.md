@@ -55,9 +55,9 @@ After `npm run build`, use `npx isotherm generate --company "Example Logistics" 
 
 ## FortyGuard key and credit discipline
 
-Official key setup: [FortyGuard free key page](https://docs-api.fortyguard.com/docs/generate-free-key). Obtain a key yourself in your browser and store it in `.env`; this project will never request or generate a key. Once a real provider is implemented, `FORTYGUARD_API_KEY` will be read from the environment and never logged. For now, the environment variable does not switch providers.
+Official key setup: [FortyGuard free key page](https://docs-api.fortyguard.com/docs/generate-free-key). Obtain a key yourself in your browser and store it in `.env`; this project will never request or generate a key. The CLI loads `.env` and uses `FORTYGUARD_API_KEY` only for `isotherm check-api`, which connects to the official remote MCP and lists available tools. It does not invoke `env_params` or another analysis tool. Brief generation remains mock-backed, even when a key is present, because the real reading response schema is still incomplete.
 
-When real support is completed, add response caching, a call budget, dry-run planning, bounded retry/poll behavior, and a one-call `check-api` after verifying the missing request/response schema. Until then, demo with `MockProvider`; no API credits are consumed.
+When real support is completed, add response caching, a call budget, dry-run planning, bounded retry/poll behavior, and explicit approval before any billable data call. Until then, demo with `MockProvider`; generation consumes no API credits.
 
 ## Webhook server and approval
 

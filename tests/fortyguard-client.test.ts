@@ -1,0 +1,2 @@
+import {describe,it,expect} from 'vitest';import {FORTYGUARD_MCP_URL,validateFortyGuardApiKey} from '../src/fortyguard/client.js';
+describe('FortyGuard key setup',()=>{it('validates key presence without making a network call',()=>{expect(()=>validateFortyGuardApiKey(undefined)).toThrow('FORTYGUARD_API_KEY');expect(validateFortyGuardApiKey(' test-key ')).toBe('test-key');expect(FORTYGUARD_MCP_URL).toBe('https://tos-mcp.app.fortyguard.com/mcp');});});
