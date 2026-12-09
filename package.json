@@ -1,1 +1,38 @@
-{"name":"isotherm","version":"0.1.0","private":true,"type":"module","description":"Grounded temperature intelligence briefs for prospect demos","author":"Syeda Sara Shah","license":"MIT","bin":{"isotherm":"dist/cli/index.js"},"scripts":{"build":"tsc -p tsconfig.json","test":"vitest run","lint":"eslint .","format":"prettier --write .","demo":"tsx src/cli/index.ts generate --company 'Demo Logistics' --vertical logistics","dev":"tsx src/cli/index.ts","start:mcp":"node dist/mcp/server.js"},"dependencies":{"@modelcontextprotocol/sdk":"^1.12.1","fastify":"^5.3.3","js-yaml":"^4.1.0","zod":"^3.25.49"},"devDependencies":{"@types/js-yaml":"^4.0.9","@types/node":"^22.15.30","@typescript-eslint/parser":"^8.75.0","eslint":"^9.28.0","prettier":"^3.5.3","tsx":"^4.19.4","typescript":"^5.8.3","vitest":"^3.2.2"}}
+{
+  "name": "isotherm",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Grounded temperature intelligence briefs for prospect demos",
+  "author": "Syeda Sara Shah",
+  "license": "MIT",
+  "bin": {
+    "isotherm": "dist/cli/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "demo": "tsx src/cli/index.ts generate --company 'Demo Logistics' --vertical logistics",
+    "dev": "tsx src/cli/index.ts",
+    "start:mcp": "node dist/mcp/server.js",
+    "start:http": "node dist/server/http.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "fastify": "^5.3.3",
+    "js-yaml": "^4.1.0",
+    "zod": "^3.25.49"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.15.30",
+    "@typescript-eslint/parser": "^8.75.0",
+    "eslint": "^9.28.0",
+    "prettier": "^3.5.3",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.2"
+  }
+}
