@@ -1,6 +1,8 @@
 # FortyGuard API findings
 
-Reviewed 2026-12-10 from the official documentation site. Sources:
+Reviewed 2026-12-10 from the readable official search-index snippets and the user-supplied notes in [fortyguard-notes.md](fortyguard-notes.md). The documentation site is JavaScript-rendered and most pages could not be read directly. All community project reports are labeled as unverified in the notes and are not implemented as facts.
+
+Official sources:
 
 - [Introduction](https://docs-api.fortyguard.com/)
 - [REST quickstart](https://docs-api.fortyguard.com/docs/quickstart)
@@ -9,22 +11,27 @@ Reviewed 2026-12-10 from the official documentation site. Sources:
 - [MCP authentication](https://docs-api.fortyguard.com/docs/mcp-authentication)
 - [MCP troubleshooting](https://docs-api.fortyguard.com/docs/mcp-troubleshooting)
 
-## Verified
+## Verified from official snippets
 
-- REST API base shown in official examples: `https://api.fortyguard.com`.
-- REST API key header: `api-key: YOUR_API_KEY`.
-- REST calls may be asynchronous. The quickstart describes POST task submission returning `data.activity_id`, then GET `/v1/status/{activity_id}` polling; completed responses contain endpoint-specific result data. The documented statuses include Processing, Completed, and Failed. The generic response table lists 400/422 validation errors, 401 missing/invalid key, 403 insufficient plan access, 404 activity not found/temporarily unavailable, 429 rate limited, and 500 server error. Credits are deducted after successful task completion. This generic flow does not establish that every endpoint is asynchronous.
+- REST examples use `https://api.fortyguard.com` and `api-key: YOUR_API_KEY`.
+- The REST quickstart describes POST task submission returning `data.activity_id`, then GET `/v1/status/{activity_id}` polling. It lists Processing, Completed, Failed and HTTP 400/422, 401, 403, 404, 429, and 500 behaviors. Credits are deducted after successful task completion. The generic description does not establish that every endpoint is asynchronous.
 - The official remote MCP endpoint is `https://tos-mcp.app.fortyguard.com/mcp`, using Streamable HTTP and `Authorization: Bearer <FORTYGUARD_API_KEY>`.
-- MCP tool catalog includes `env_params`, `heatmap`, `heatmap_read`, `report`, `report_read`, `satellite`, `streetview`, `temperature_routing`, and `temperature_routing_read`.
-- `env_params` is documented as direct (not submit/poll) for point-level environmental conditions and raw measurements. Its listed inputs are latitude, longitude, reference temperature, date_time selection (single hour, range of hours, or single day), and optional analysis list. Documented output examples include apparent temperature, wet-bulb temperature, relative humidity, precipitation, cloud cover, air quality, and solar irradiance when available. Actual values depend on location, date, plan, and data availability.
-- MCP asynchronous pairs are heatmap → heatmap_read, report → report_read, and temperature_routing → temperature_routing_read.
+- The MCP catalog lists `env_params`, `heatmap`, `heatmap_read`, `report`, `report_read`, `satellite`, `streetview`, `temperature_routing`, and `temperature_routing_read`.
+- `env_params` is direct on the MCP interface and lists latitude, longitude, reference temperature, date/time selection, and optional analysis inputs. Its output can include apparent temperature, wet-bulb temperature, relative humidity, precipitation, cloud cover, air quality, and solar irradiance when available. Availability depends on location, date, plan, and data.
+- MCP async pairs listed officially: `heatmap` → `heatmap_read`, `report` → `report_read`, and `temperature_routing` → `temperature_routing_read`.
+- User-supplied indexed snippets report that `POST /v1/env_params` exists, but its full REST request/response shape is not available.
+
+## Community reports (not implemented as fact)
+
+Public projects report additional endpoint shapes, async behavior, 24-hour result arrays, possible required Celsius `temperature`, polling intervals, a heatmap→environment chaining pattern, per-site call counts, costs, coverage, and possible HTTP 402 responses. These reports may be useful leads but are not verified contracts. See [the notes](fortyguard-notes.md) for each report and its source.
 
 ## Still unknown for this project
 
-- The MCP page lists `date_time` conceptually but does not document its nested fields, enumerations, timezone rules, or full JSON schema.
-- No complete `env_params` result schema or stable field for the ambient temperature value was available. Therefore Isotherm cannot safely convert this tool response into its `Reading` shape yet.
-- The precise REST environmental-parameters endpoint and its request/response schema were not verifiable from the pages retrieved. The REST quickstart describes asynchronous tasks generically but does not provide those details for the environmental endpoint.
-- Per-endpoint free-tier credit costs, rate limits, retry headers, and an HTTP 402 behavior were not verified. The REST quickstart does not list 402; do not assume it.
-- Although some API operations are asynchronous, `env_params` is documented as direct on the MCP interface. There is no verified hourly forecast/history provider contract for this project.
+- Full `date_time` structure, filters, timezone rules, and validation.
+- Whether REST `env_params` accepts latitude/longitude, `lat`/`lng`, a point array, or additional fields; the reported `temperature` input is community-only.
+- Complete `env_params` response schema, units, array lengths, and stable ambient temperature field.
+- Full `heatmap` AOI body/result schema and the exact REST environmental endpoint behavior.
+- Endpoint-specific credit cost, free-tier allowance, rate limits, retry headers, and whether 402 is used.
+- A verified hourly forecast/history provider contract for this project.
 
-No real FortyGuard HTTP or MCP client is implemented. All provider-specific logic remains under `src/fortyguard/`; current demo generation uses `MockProvider`. Before implementation, provide the full official `env_params` input schema and representative output (redacted of secrets) in `docs/fortyguard-notes.md`, or verify it in a real MCP `tools/list` session.
+No real FortyGuard HTTP or MCP client is implemented. All FortyGuard-specific behavior must remain in `src/fortyguard/`. Current generation uses `MockProvider`. A real integration needs a captured, redacted sample response and schema verification before implementation. Do not make billable POST calls until the user confirms the specific call.

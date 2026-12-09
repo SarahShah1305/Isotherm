@@ -12,7 +12,7 @@ An **isotherm** is a line connecting points of equal temperature. Isotherm uses 
 - Defaults to fixture-based mock readings, so the demo runs without keys or paid services.
 - Provides a local CLI, Fastify webhook approval flow, and stdio MCP tools.
 
-**FortyGuard status:** official documentation confirms its base URL and API-key header, and describes an MCP `env_params` tool. However, the exact nested `date_time` schema and result schema needed for robust mapping are not published in the retrieved page text. The real provider is intentionally not implemented yet. See [API findings](docs/fortyguard-api-findings.md); do not put an API key in `.env` expecting real API calls until that work is complete.
+**FortyGuard status:** official documentation confirms its REST base URL/header and describes an MCP `env_params` tool. Community projects report additional fields and costs, but those reports are not treated as the official contract. The exact `date_time` and result schemas needed for robust mapping remain unknown, so the real provider is intentionally not implemented. See [verified findings](docs/fortyguard-api-findings.md) and the separately labeled [compiled notes](docs/fortyguard-notes.md); do not put an API key in `.env` expecting real API calls until that work is complete.
 
 ## Architecture
 
