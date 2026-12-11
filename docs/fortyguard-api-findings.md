@@ -18,6 +18,7 @@ Official sources:
 - The official remote MCP endpoint is `https://tos-mcp.app.fortyguard.com/mcp`, using Streamable HTTP and `Authorization: Bearer <FORTYGUARD_API_KEY>`.
 - The MCP catalog lists `env_params`, `heatmap`, `heatmap_read`, `report`, `report_read`, `satellite`, `streetview`, `temperature_routing`, and `temperature_routing_read`.
 - `env_params` is direct on the MCP interface and lists latitude, longitude, reference temperature, date/time selection, and optional analysis inputs. Its output can include apparent temperature, wet-bulb temperature, relative humidity, precipitation, cloud cover, air quality, and solar irradiance when available. Availability depends on location, date, plan, and data.
+- FortyGuard's official quickstart repository states that current API geographic coverage is U.S.-only across its endpoints; points/polygons outside the United States may return errors or empty results. This is geographic service coverage, separate from the API key's plan/account entitlements. Availability inside the U.S. still depends on the endpoint, location, date, and data source.
 - MCP async pairs listed officially: `heatmap` → `heatmap_read`, `report` → `report_read`, and `temperature_routing` → `temperature_routing_read`.
 - User-supplied indexed snippets report that `POST /v1/env_params` exists, but its full REST request/response shape is not available.
 
@@ -33,5 +34,6 @@ Public projects report additional endpoint shapes, async behavior, 24-hour resul
 - Full `heatmap` AOI body/result schema and the exact REST environmental endpoint behavior.
 - Endpoint-specific credit cost, free-tier allowance, rate limits, retry headers, and whether 402 is used.
 - A verified hourly forecast/history provider contract for this project.
+- The full current geographic coverage map and any U.S. subregions with endpoint-specific gaps.
 
 The FortyGuard client in `src/fortyguard/client.ts` currently performs only authenticated remote MCP initialization and `tools/list` for `isotherm check-api`. It does not invoke analysis tools. Generation still uses `MockProvider`. A real reading integration needs a captured, redacted sample response and schema verification before implementation. Do not make billable POST calls until the user confirms the specific call.

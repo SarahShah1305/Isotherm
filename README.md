@@ -12,7 +12,9 @@ An **isotherm** is a line connecting points of equal temperature. Isotherm uses 
 - Defaults to fixture-based mock readings, so the demo runs without keys or paid services.
 - Provides a local CLI, Fastify webhook approval flow, and stdio MCP tools.
 
-**FortyGuard status:** official documentation confirms its REST base URL/header and describes an MCP `env_params` tool. Community projects report additional fields and costs, but those reports are not treated as the official contract. The exact `date_time` and result schemas needed for robust mapping remain unknown, so the real provider is intentionally not implemented. See [verified findings](docs/fortyguard-api-findings.md) and the separately labeled [compiled notes](docs/fortyguard-notes.md); do not put an API key in `.env` expecting real API calls until that work is complete.
+**FortyGuard coverage:** FortyGuard's official quickstart repository says the API currently covers locations in the United States only; locations outside the U.S. may return errors or empty results. Availability still depends on location, date, endpoint, and data source. An API key grants account/plan access; it does not expand geographic coverage. See the [official quickstart coverage notes](https://github.com/FortyGuard-Tech/temperature-api-quickstart#useful-things-to-know).
+
+**What this project does today:** a company name is used as the brief title only. Isotherm does not search a company, look up its HQ, discover offices, or read the website. Add site coordinates with `--site`; until live provider support is complete, mock readings only cover the Seattle–Tacoma fixture and other coordinates are rejected. The key check only verifies remote MCP access and lists tools. The real reading provider remains unfinished; see [API findings](docs/fortyguard-api-findings.md) and [compiled notes](docs/fortyguard-notes.md).
 
 ## Architecture
 
@@ -49,9 +51,9 @@ The demo runs in mock mode and writes HTML, JSON, and an email draft under `./ou
 
 ## CLI
 
-After `npm run build`, use `npx isotherm generate --company "Example Logistics" --website https://example.com --vertical logistics`. Add one or more `--site "Name,latitude,longitude"` flags to override the inferred demo site (maximum five). Supported verticals: `logistics`, `construction`, and `events`. `isotherm verticals` lists them. `isotherm scaffold --vertical logistics --out ./new-demo` creates a small standalone mock-data demo.
+After `npm run build`, use `npx isotherm generate --company "Example Logistics" --vertical logistics --site "Seattle Hub,47.6062,-122.3321"`. Repeat `--site` for up to five known locations, but the current mock fixture is only usable near Seattle–Tacoma. `--website` is accepted as input metadata but is not fetched or searched. Supported verticals: `logistics`, `construction`, and `events`. `isotherm verticals` lists them. `isotherm scaffold --vertical logistics --out ./new-demo` creates a small standalone mock-data demo.
 
-`isotherm check-api` currently explains that API verification is incomplete. No request is made.
+`npx isotherm check-api` opens an authenticated connection to FortyGuard's official MCP endpoint and requests its tool list. It does not call an analysis tool or request temperature data. This transmits your key to FortyGuard for authentication, but does not submit a billable analysis job.
 
 ## FortyGuard key and credit discipline
 
@@ -85,11 +87,11 @@ Add a YAML file under `verticals/` with an id, display name, temperature thresho
 
 ## What I would improve next
 
-1. Complete the provider against the full official `env_params` input and response schema.
-2. Add disk response caching, credit-aware budget controls, and a real one-call API check.
-3. Add optional local Ollama narrative support and a thoroughly guarded hosted LLM adapter.
-4. Import and exercise the n8n workflows against a pinned local n8n release.
-5. Add better site research with explicit public-source citations and user review.
+1. Add a user-reviewed company/site research step and let the user confirm coordinates before requesting data.
+2. Complete the provider against the full official `env_params` input and response schema.
+3. Add disk response caching, credit-aware budget controls, and explicit per-call approval.
+4. Add optional local Ollama narrative support and a thoroughly guarded hosted LLM adapter.
+5. Import and exercise the n8n workflows against a pinned local n8n release.
 
 ## Author
 
