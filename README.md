@@ -8,7 +8,7 @@ An **isotherm** is a line connecting points of equal temperature. Isotherm uses 
 
 - Accepts a company and up to five public site coordinates.
 - Runs a provider-backed pipeline, computes simple deterministic insights, and attaches provenance to every reading.
-- Renders a self-contained HTML brief with three visualizations per site: an hourly profile, a low/mean/peak range plot, and a threshold sample split. Multi-site briefs also compare site means. The report includes the sample window, retrieval time, and per-reading provenance. It also writes a Markdown email draft and never sends email.
+- Renders a self-contained HTML brief with three report-wide visualizations: an hourly profile for all included sites, an overall low/mean/peak range plot, and a threshold sample split. Multi-site briefs add a site-mean comparison. The report includes the sample window, retrieval time, and per-reading provenance. It also writes a Markdown email draft and never sends email.
 - Defaults to fixture-based mock readings, so the demo runs without keys or paid services.
 - Provides a local CLI, Fastify webhook approval flow, and stdio MCP tools.
 

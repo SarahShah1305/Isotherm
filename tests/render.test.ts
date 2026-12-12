@@ -65,6 +65,9 @@ describe('brief renderer', () => {
       expect(html).toContain('Tacoma');
       expect(html).toContain('mean gap');
       expect(html).toContain('site-mean-chart');
+      expect(html.match(/class="chart-panel/g)).toHaveLength(3);
+      expect(html.match(/<polyline/g)).toHaveLength(2);
+      expect(html).toContain('Hourly temperature profile for Seattle, Tacoma');
       expect(html).toContain(brief.sites[0]!.readings[0]!.provenance.requestId);
     } finally {
       await rm(d, { recursive: true, force: true });
