@@ -24,6 +24,13 @@ describe('brief renderer', () => {
       expect(html).toContain('Threshold samples');
       expect(html).toContain('Overall mean');
       expect(html).toContain('Inspect readings and provenance');
+      expect(html).toContain('--page:#f4f6fa');
+      expect(html).toContain('color-scheme:light');
+      expect(html).not.toContain('prefers-color-scheme:dark');
+      expect(html).toContain('class="aurora aurora-hero" aria-hidden="true"');
+      expect(html).toContain('h2:after');
+      expect(html).toContain('stroke-width:1.8');
+      expect(html).toContain('font-size:7px');
       expect(html).toContain(b.insights[0]!.provenanceIds[0]!);
       expect(html).toContain('not dates when these temperatures were observed');
       expect(email).toContain(b.insights[0]!.provenanceIds[0]!);

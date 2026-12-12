@@ -81,7 +81,7 @@ function chart(readings: Reading[], threshold: number): string {
   const dots = ordered
     .map(
       (reading, index) =>
-        `<circle cx="${x(index)}" cy="${y(reading.temperatureC)}" r="4.5" class="sample-dot"><title>${esc(formatDate(reading.timestamp))} · ${reading.temperatureC}°C · ${esc(reading.provenance.id)}</title></circle>`,
+        `<circle cx="${x(index)}" cy="${y(reading.temperatureC)}" r="2.2" class="sample-dot"><title>${esc(formatDate(reading.timestamp))} · ${reading.temperatureC}°C · ${esc(reading.provenance.id)}</title></circle>`,
     )
     .join('');
   const low = observedMin.toFixed(1);
@@ -114,11 +114,11 @@ function siteSection(site: Brief['sites'][number], threshold: number): string {
   const first = readings[0]!;
   const last = readings.at(-1)!;
   const mock = readings.some((reading) => reading.provenance.source === 'mock');
-  return `<article class="site panel">
+  return `<article class="site">
     <div class="site-heading"><div><p class="eyebrow">${site.inferred ? 'SAMPLE LOCATION' : 'SITE'}</p><h2>${esc(site.name)}</h2></div><span class="source-pill ${mock ? 'mock' : 'live'}">${mock ? 'Illustrative fixture' : 'FortyGuard API'}</span></div>
     ${site.inferred ? '<p class="note">Sample fixture location; not found by company search.</p>' : ''}
     <p class="period"><strong>Profile:</strong> ${readings.length} hourly samples across ${esc(durationLabel(readings))}. <span>${esc(formatDate(first.timestamp))} → ${esc(formatDate(last.timestamp))} · UTC</span></p>
-    ${chart(readings, threshold)}
+    <div class="chart-panel">${chart(readings, threshold)}</div>
     <div class="site-stats">
       <div><span>Low</span><strong>${low.temperatureC.toFixed(1)}°C ${citation([low])}</strong><small>${esc(formatDate(low.timestamp))}</small></div>
       <div><span>Mean</span><strong>${mean.toFixed(1)}°C ${citation(readings)}</strong><small>Across ${readings.length} samples</small></div>
@@ -226,7 +226,7 @@ export async function renderBrief(
     .sort((a, b) => a.mean - b.mean);
   const siteComparison =
     siteMeans.length > 1
-      ? `<section class="panel comparison"><p class="eyebrow">LOCATION COMPARISON</p><h2>How the included sites compare</h2><p><strong>${esc(siteMeans.at(-1)!.name)}</strong> has the highest mean (${siteMeans.at(-1)!.mean.toFixed(1)}°C ${citation(siteMeans.at(-1)!.readings)}); <strong>${esc(siteMeans[0]!.name)}</strong> has the lowest (${siteMeans[0]!.mean.toFixed(1)}°C ${citation(siteMeans[0]!.readings)}). The mean gap is ${(siteMeans.at(-1)!.mean - siteMeans[0]!.mean).toFixed(1)}°C ${citation([...siteMeans[0]!.readings, ...siteMeans.at(-1)!.readings])}.</p><p class="provenance-intro">This compares only the sites and sample windows included in this brief; it does not rank all company locations.</p></section>`
+      ? `<section class="comparison"><div class="aurora aurora-wave" aria-hidden="true"><span></span><span></span></div><div class="content"><p class="eyebrow">LOCATION COMPARISON</p><h2>How the included sites compare</h2><p><strong>${esc(siteMeans.at(-1)!.name)}</strong> has the highest mean (${siteMeans.at(-1)!.mean.toFixed(1)}°C ${citation(siteMeans.at(-1)!.readings)}); <strong>${esc(siteMeans[0]!.name)}</strong> has the lowest (${siteMeans[0]!.mean.toFixed(1)}°C ${citation(siteMeans[0]!.readings)}). The mean gap is ${(siteMeans.at(-1)!.mean - siteMeans[0]!.mean).toFixed(1)}°C ${citation([...siteMeans[0]!.readings, ...siteMeans.at(-1)!.readings])}.</p><p class="provenance-intro">This compares only the sites and sample windows included in this brief; it does not rank all company locations.</p></div></section>`
       : '';
   const requests = [...requestGroups.entries()]
     .map(([requestId, readings]) => {
@@ -239,54 +239,62 @@ export async function renderBrief(
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="light">
   <title>Isotherm | ${esc(brief.companyName)}</title>
   <style>
-    :root{color-scheme:light dark;--page:#b9c8ef;--ink:#17212a;--muted:#64717c;--panel:#eef0f2;--line:#fff;--blue:#3158b7;--blue-soft:#e2e9fb;--teal:#167c86;--warm:#c77739;--shadow:0 12px 30px #455b8b12}
+    :root{color-scheme:light;--page:#f4f6fa;--white:#fff;--ink:#14161f;--muted:#555b68;--blue:#3b5bdb;--blue-bright:#2f5bff;--line:#e3e6ee;--soft:#edf0f6}
     *{box-sizing:border-box}
-    body{margin:0;background:var(--page);color:var(--ink);font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}
-    .report{max-width:1120px;margin:0 auto;padding:30px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}
-    .panel,.metric{position:relative;isolation:isolate;overflow:hidden;background:var(--panel);border:1px solid #ffffffb8;border-radius:18px;box-shadow:var(--shadow)}
-    .panel{padding:24px}
-    .hero{grid-column:1/-1;min-height:208px;padding:34px;display:flex;flex-direction:column;justify-content:space-between}
-    .hero:after,.glow:after{content:"";position:absolute;z-index:0;pointer-events:none;filter:blur(18px);opacity:.68}
-    .hero>div,.hero>p,.comparison>*,.talking-points>*{position:relative;z-index:1}
-    .hero:after{right:-2%;top:-15%;width:42%;height:135%;background:radial-gradient(ellipse at 68% 18%,#fff 0 9%,transparent 28%),radial-gradient(ellipse at 64% 48%,#778dea 0 14%,transparent 38%),radial-gradient(ellipse at 80% 82%,#39c9cf 0 8%,transparent 30%)}
-    .brand{font-size:11px;letter-spacing:.17em;font-weight:760;color:var(--blue)}
-    h1{max-width:650px;margin:16px 0 6px;font-size:clamp(32px,5vw,52px);line-height:1.06;letter-spacing:-.045em}
-    h2{margin:0 0 10px;font-size:19px;line-height:1.25;letter-spacing:-.025em}
-    p{margin:.45rem 0}.subtitle{color:var(--muted);font-size:15px}.generated{color:var(--muted);font-size:11px;margin-top:20px}
-    .section-title{grid-column:1/-1;margin:10px 2px -8px;font-size:20px}
-    .eyebrow{margin:0 0 7px;color:var(--blue);font-size:10px;font-weight:760;letter-spacing:.15em}
-    .summary{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:24px}
-    .summary-copy{max-width:65ch}.summary-date{flex:none;text-align:right;color:var(--muted);font-size:11px}
-    .metrics-panel{grid-column:1/-1}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-    .metric{padding:15px 16px;border-color:#fff;background:#f8f9fae8;box-shadow:none}
-    .metric span,.site-stats span{display:block;color:var(--muted);font-size:11px}
-    .metric strong{display:block;margin:7px 0;font-size:23px;line-height:1.18;letter-spacing:-.035em;overflow-wrap:anywhere}
-    .metric small,.site-stats small{display:block;color:var(--muted);font-size:10px;line-height:1.45}
-    .cite{color:var(--blue);font-size:9px;font-weight:650;overflow-wrap:anywhere}
-    .comparison{grid-column:1/-1}.comparison:after{right:-5%;top:-40%;width:40%;height:180%;background:radial-gradient(ellipse at 70% 42%,#8297ef 0 14%,transparent 44%),radial-gradient(ellipse at 65% 82%,#51cbcf 0 8%,transparent 34%)}
-    .site{padding:20px;min-width:0}.site-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.site-heading h2{overflow-wrap:anywhere}
-    .source-pill{flex:none;border-radius:99px;padding:4px 9px;font-size:10px;font-weight:720}.source-pill.mock{background:#fae9d7;color:#8c4c19}.source-pill.live{background:#dcefe7;color:#176148}
-    .note{color:#8c4c19;font-size:11px}.period{margin:12px 0 4px;font-size:12px}.period span{display:block;color:var(--muted);font-size:10px}
-    .site svg{display:block;width:100%;height:auto;margin:8px 0;overflow:visible}.axis{fill:var(--muted);font:11px system-ui,sans-serif}.axis-title{fill:var(--muted);font:11px system-ui,sans-serif}.axis-line{stroke:#aab4c0;stroke-width:1}.temperature-line{fill:none;stroke:var(--blue);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.sample-dot{fill:var(--panel);stroke:var(--blue);stroke-width:2.5}.threshold-line{stroke:var(--teal);stroke-width:1.5;stroke-dasharray:6 5}.threshold-label{fill:var(--teal);font:10px system-ui,sans-serif}
-    .site-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border-top:1px solid #d4dbe1;padding-top:12px}.site-stats>div{min-width:0;padding:4px 5px}.site-stats strong{display:block;margin:4px 0;font-size:14px;overflow-wrap:anywhere}
-    .reading-details{margin-top:12px;font-size:11px;color:var(--muted)}summary{cursor:pointer}.table-scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:10px;margin-top:8px}td,th{text-align:left;vertical-align:top;border-bottom:1px solid #d9dfe4;padding:7px}th{color:var(--muted)}code{font-size:9px;overflow-wrap:anywhere}
-    .talking-points,.recommendations{min-width:0}.talking-points{background:#e6ebf8}.talking-points:after{right:-15%;top:-40%;width:58%;height:150%;background:radial-gradient(ellipse at 70% 45%,#90a3ef 0 15%,transparent 43%),radial-gradient(ellipse at 84% 75%,#45c7d0 0 9%,transparent 32%)}
-    .talking-points li,.recommendations li{margin:.5rem 0}.provenance-intro,.disclaimer{font-size:11px;color:var(--muted)}.sources{grid-column:1/-1}.disclaimer,footer{grid-column:1/-1;padding:4px 3px;color:var(--muted);font-size:10px}footer{border-top:1px solid #ffffffa8;padding-top:12px}
-    @media(prefers-color-scheme:dark){:root{--page:#202b43;--ink:#e9edf5;--muted:#b4bfce;--panel:#303a4d;--line:#ffffff35;--blue:#a9bcff;--blue-soft:#384866;--teal:#69d3d0;--warm:#ffc27e;--shadow:0 12px 30px #10172730}.panel,.metric{border-color:#ffffff20}.metric{background:#3a4558}.source-pill.mock{background:#574430;color:#ffce91}.source-pill.live{background:#254a40;color:#a3e5c5}.note{color:#ffd093}.talking-points{background:#39465d}.site-stats{border-color:#586477}td,th{border-color:#586477}.axis-line{stroke:#68778f}.sample-dot{fill:var(--panel)}}
-    @media(max-width:760px){.report{grid-template-columns:1fr;padding:14px;gap:12px}.hero,.summary,.metrics-panel,.comparison,.sources,.section-title,.disclaimer,footer{grid-column:1}.hero{min-height:185px;padding:24px}.hero:after{width:54%;opacity:.48}.panel{padding:18px}.summary{display:block}.summary-date{text-align:left;margin-top:12px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.site{padding:17px}}
-    @media print{body{background:#fff;color:#17212a;font-size:9pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}.report{max-width:none;padding:0;gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}.panel,.metric{box-shadow:none;break-inside:avoid}.hero{min-height:145px;padding:20px}.hero:after,.glow:after{opacity:.45}.panel{padding:14px}.metrics{gap:6px}.metric{padding:9px}.metric strong{font-size:17px}.site{padding:12px}.site svg{max-height:145px}.section-title{margin-top:5px}.sources{padding:13px}details:not([open])>*:not(summary){display:none}.disclaimer,footer{font-size:8pt}}
+    body{margin:0;background:var(--page);color:var(--ink);font:14px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}
+    .report{max-width:1180px;margin:0 auto;padding:36px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:64px;row-gap:30px;align-items:start}
+    .panel{min-width:0;position:relative;background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;overflow:visible}
+    .hero{grid-column:1/-1;min-height:230px;padding:30px 34px;display:flex;flex-direction:column;justify-content:space-between;background:var(--white);border-radius:12px;overflow:hidden}
+    .hero-copy,.generated,.content{position:relative;z-index:1}
+    .aurora{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+    .aurora span{position:absolute;display:block;border-radius:50%;filter:blur(42px);opacity:.5}
+    .aurora-hero span:nth-child(1){width:210px;height:56px;right:-26px;top:12px;background:linear-gradient(90deg,#b9c3f5,#fff,#9ed8e8)}
+    .aurora-hero span:nth-child(2){width:205px;height:62px;right:-22px;top:67px;background:linear-gradient(90deg,#8fa2f0,#2f5bff,#b9c3f5)}
+    .aurora-hero span:nth-child(3){width:200px;height:58px;right:-28px;top:124px;background:linear-gradient(90deg,#b9c3f5,#8fa2f0,#9ed8e8)}
+    .aurora-hero span:nth-child(4){width:175px;height:42px;right:-15px;top:174px;background:linear-gradient(90deg,#fff,#9ed8e8,#b9c3f5)}
+    .aurora-wave span:first-child{width:270px;height:70px;right:-115px;top:-34px;background:linear-gradient(100deg,#b9c3f5,#8fa2f0,#fff)}
+    .aurora-wave span:last-child{width:190px;height:90px;right:-116px;top:4px;background:linear-gradient(110deg,#9ed8e8,#b9c3f5,#fff)}
+    .aurora-note span:first-child{width:250px;height:58px;right:-110px;top:-27px;background:linear-gradient(95deg,#8fa2f0,#b9c3f5,#fff)}
+    .aurora-note span:last-child{width:160px;height:80px;right:-100px;top:8px;background:linear-gradient(90deg,#b9c3f5,#9ed8e8,#fff)}
+    .brand{font-size:10px;letter-spacing:.12em;font-weight:650;color:#4b5568}
+    h1{max-width:650px;margin:17px 0 0;font-size:clamp(30px,4vw,44px);font-weight:650;line-height:1.08;letter-spacing:-.04em}
+    h1:after{content:"";display:block;width:32px;height:2px;margin-top:14px;background:var(--blue)}
+    h2{margin:0 0 13px;font-size:21px;font-weight:600;line-height:1.25;letter-spacing:-.02em}
+    h2:after{content:"";display:block;width:30px;height:2px;margin-top:8px;background:var(--blue)}
+    p{margin:.45rem 0}.subtitle{color:var(--muted);font-size:14px}.generated{color:#6c7280;font-size:10px;margin-top:22px}
+    .section-title{grid-column:1/-1;margin:0 0 -15px;font-size:22px}
+    .eyebrow{margin:0 0 6px;color:#687083;font-size:9px;font-weight:550;letter-spacing:.025em}
+    .summary{grid-column:1/-1;display:flex;align-items:flex-end;justify-content:space-between;gap:28px;padding:8px 2px 22px;border-bottom:1px solid var(--line)}
+    .summary-copy{max-width:65ch}.summary-date{flex:none;text-align:right;color:var(--muted);font-size:10px;line-height:1.8}.summary-date strong{color:#343947;font-weight:600}
+    .metrics-panel{grid-column:1/-1}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+    .metric{min-width:0;padding:8px 2px;background:transparent;border:0;border-radius:0;box-shadow:none}
+    .metric span,.site-stats span{display:block;color:var(--muted);font-size:10px}
+    .metric strong{display:block;margin:3px 0;font-size:27px;font-weight:650;line-height:1.16;letter-spacing:-.035em;overflow-wrap:anywhere}
+    .metric small,.site-stats small{display:block;color:var(--muted);font-size:9px;line-height:1.5}
+    .cite{color:#7a8294;font-size:7px;font-weight:400;overflow-wrap:anywhere;vertical-align:super}
+    .comparison{grid-column:1/-1;position:relative;overflow:hidden;padding:24px 26px;background:var(--soft);border-radius:12px}.comparison .content{max-width:74ch}
+    .site{min-width:0;padding:0 0 23px;border-bottom:1px solid var(--line)}.site-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.site-heading h2{overflow-wrap:anywhere}
+    .source-pill{flex:none;border-radius:99px;padding:3px 8px;font-size:9px;font-weight:600}.source-pill.mock{background:#edf0f6;color:#515b72}.source-pill.live{background:#e8eefb;color:#354e9d}
+    .note{color:#626a79;font-size:10px}.period{margin:10px 0 4px;font-size:11px}.period span{display:block;color:var(--muted);font-size:9px}
+    .chart-panel{margin:10px 0 12px;padding:9px 12px 3px;background:#edf0f6;border-radius:12px}.site svg{display:block;width:100%;height:auto;margin:0;overflow:visible}.axis{fill:#737989;font:10px system-ui,sans-serif}.axis-title{fill:#737989;font:10px system-ui,sans-serif}.axis-line{stroke:#d7dce7;stroke-width:.7}.temperature-line{fill:none;stroke:var(--blue);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.sample-dot{fill:#fff;stroke:var(--blue);stroke-width:1.4}.threshold-line{stroke:#8795c7;stroke-width:1;stroke-dasharray:4 5}.threshold-label{fill:#596ba8;font:9px system-ui,sans-serif}
+    .site-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-top:8px}.site-stats>div{min-width:0;padding:3px 2px}.site-stats strong{display:block;margin:3px 0;font-size:13px;font-weight:580;overflow-wrap:anywhere}
+    .reading-details{margin-top:10px;font-size:10px;color:var(--muted)}summary{cursor:pointer}.table-scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:9px;margin-top:8px}td,th{text-align:left;vertical-align:top;border:0;padding:9px 8px}tbody tr:not(:last-child){border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:550}code{font-size:8px;overflow-wrap:anywhere}
+    .talking-points,.recommendations{min-width:0;position:relative;overflow:hidden;padding:12px 4px}.talking-points .content{position:relative;z-index:1}.talking-points li,.recommendations li{margin:.38rem 0}.talking-points ul,.recommendations ul{padding-left:17px}.talking-points li::marker,.recommendations li::marker{content:"+  ";color:var(--blue);font-weight:700}
+    .sources{grid-column:1/-1;padding-top:6px}.provenance-intro,.disclaimer{font-size:10px;color:var(--muted)}.disclaimer,footer{grid-column:1/-1;padding:4px 2px;color:var(--muted);font-size:9px}footer{border-top:1px solid var(--line);padding-top:10px}
+    @media(max-width:760px){.report{grid-template-columns:1fr;padding:20px;row-gap:25px}.hero,.summary,.metrics-panel,.comparison,.sources,.section-title,.disclaimer,footer{grid-column:1}.hero{min-height:190px;padding:25px 22px}.aurora-hero span{right:-100px}.summary{display:block}.summary-date{text-align:left;margin-top:14px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.site{padding-bottom:17px}}
+    @media print{body{background:#fff;color:#14161f;font-size:9pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}.report{max-width:none;padding:0 8mm;gap:16px 24px;grid-template-columns:repeat(2,minmax(0,1fr))}.hero{min-height:145px;padding:20px 24px}.aurora span{filter:blur(35px);opacity:.42}.summary{padding:4px 0 12px}.metrics{gap:8px}.metric strong{font-size:20px}.chart-panel{padding:6px 8px}.site svg{max-height:135px}.section-title{margin-bottom:-10px}.comparison{padding:15px 18px}details:not([open])>*:not(summary){display:none}.disclaimer,footer{font-size:8pt}}
   </style>
 </head>
 <body><main class="report">
-  <header class="panel hero"><div><div class="brand">ISOTHERM · LOCAL TEMPERATURE INTELLIGENCE</div><h1>${esc(brief.companyName)}<br>Heat brief</h1><p class="subtitle">${esc(brief.vertical)} · ${brief.sites.length} site${brief.sites.length === 1 ? '' : 's'}</p></div><p class="generated">Report generated ${esc(formatDate(brief.generatedAt))}</p></header>
+  <header class="panel hero"><div class="aurora aurora-hero" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div class="hero-copy"><div class="brand">ISOTHERM · LOCAL TEMPERATURE INTELLIGENCE</div><h1>${esc(brief.companyName)}<br>Heat brief</h1><p class="subtitle">${esc(brief.vertical)} · ${brief.sites.length} site${brief.sites.length === 1 ? '' : 's'}</p></div><p class="generated">Report generated ${esc(formatDate(brief.generatedAt))}</p></header>
   <section class="panel summary"><div class="summary-copy"><p class="eyebrow">THE DATA AT A GLANCE</p><h2>${allReadings.length} hourly samples across ${first && last ? esc(durationLabel(orderedReadings)) : 'an unavailable window'}</h2><p class="provenance-intro">${esc(sourceCaveat)}</p></div><div class="summary-date"><strong>Retrieved</strong><br>${esc(fetchedLabel)}<br><strong>Sample window (UTC)</strong><br>${first && last ? `${esc(formatDate(first.timestamp))} → ${esc(formatDate(last.timestamp))}` : 'Unavailable'}</div></section>
   <section class="panel metrics-panel"><p class="eyebrow">SCREENING SUMMARY</p><h2>What stands out</h2><div class="metrics">${insightCards}</div></section>
   ${siteComparison}
   <h2 class="section-title">Site profiles</h2>${rows}
-  <section class="panel talking-points"><p class="eyebrow">FOR THE SALES CONVERSATION</p><h2>Questions grounded in this sample</h2><ul><li>${locationPrompt}</li><li>${thresholdPrompt}</li><li>Ask whether the selected site list covers the facilities relevant to this discussion; this report does not discover offices from a company name.</li></ul></section>
+  <section class="panel talking-points"><div class="aurora aurora-note" aria-hidden="true"><span></span><span></span></div><div class="content"><p class="eyebrow">FOR THE SALES CONVERSATION</p><h2>Questions grounded in this sample</h2><ul><li>${locationPrompt}</li><li>${thresholdPrompt}</li><li>Ask whether the selected site list covers the facilities relevant to this discussion; this report does not discover offices from a company name.</li></ul></div></section>
   <section class="panel recommendations"><p class="eyebrow">VERTICAL GUIDANCE</p><h2>Practical follow-up</h2><ul>${vertical.recommendations.map((item) => `<li>${esc(item)}</li>`).join('')}</ul></section>
   <section class="panel sources"><p class="eyebrow">AUDIT TRAIL</p><h2>Data sources</h2><p class="provenance-intro">Each chart point includes its provenance ID on hover. Expand a site's reading list to inspect exact sample timestamps and IDs. Request IDs below tie each site's readings to the provider call.</p><div class="table-scroll"><table><thead><tr><th>Request ID</th><th>Site</th><th>Source</th><th>Endpoint</th><th>Retrieved at (UTC)</th><th>Samples</th><th>Cached</th></tr></thead><tbody>${requests}</tbody></table></div><p class="provenance-intro"><strong>Fetched:</strong> ${esc(fetchedLabel)} · <strong>Sample window:</strong> ${first && last ? `${esc(formatDate(first.timestamp))} to ${esc(formatDate(last.timestamp))}` : 'Unavailable'}</p></section>
   <p class="disclaimer">Demo generated from public information; not an official FortyGuard document. All times are shown in UTC.</p>
