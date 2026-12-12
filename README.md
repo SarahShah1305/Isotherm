@@ -8,13 +8,13 @@ An **isotherm** is a line connecting points of equal temperature. Isotherm uses 
 
 - Accepts a company and up to five public site coordinates.
 - Runs a provider-backed pipeline, computes simple deterministic insights, and attaches provenance to every reading.
-- Renders a self-contained HTML brief and a Markdown email draft. It never sends email.
+- Renders a self-contained HTML brief with a labeled UTC hourly profile, sample window and retrieval time, mean/low/peak values, threshold counts, multi-site comparison, and per-reading provenance. It also writes a Markdown email draft and never sends email.
 - Defaults to fixture-based mock readings, so the demo runs without keys or paid services.
 - Provides a local CLI, Fastify webhook approval flow, and stdio MCP tools.
 
 **FortyGuard coverage:** FortyGuard's official quickstart repository says the API currently covers locations in the United States only; locations outside the U.S. may return errors or empty results. Availability still depends on location, date, endpoint, and data source. An API key grants account/plan access; it does not expand geographic coverage. See the [official quickstart coverage notes](https://github.com/FortyGuard-Tech/temperature-api-quickstart#useful-things-to-know).
 
-**What this project does today:** a company name is used as the brief title only. Isotherm does not search a company, look up its HQ, discover offices, or read the website. Add site coordinates with `--site`; until live provider support is complete, mock readings only cover the Seattle–Tacoma fixture and other coordinates are rejected. The key check only verifies remote MCP access and lists tools. The real reading provider remains unfinished; see [API findings](docs/fortyguard-api-findings.md) and [compiled notes](docs/fortyguard-notes.md).
+**What this project does today:** a company name is used as the brief title only. Isotherm does not search a company, look up its HQ, discover offices, or read the website. Add site coordinates with `--site`; until live provider support is complete, mock readings only cover the Seattle–Tacoma fixture and other coordinates are rejected. The brief labels its 12 fixture samples as an illustrative rolling hourly profile; their timestamps are for chart display and are not real observation dates. The key check only verifies remote MCP access and lists tools. The real reading provider remains unfinished; see [API findings](docs/fortyguard-api-findings.md) and [compiled notes](docs/fortyguard-notes.md).
 
 ## Architecture
 
