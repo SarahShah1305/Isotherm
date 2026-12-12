@@ -94,6 +94,55 @@ function chart(readings: Reading[], threshold: number): string {
   </svg>`;
 }
 
+function rangeChart(low: Reading, mean: number, high: Reading): string {
+  const span = Math.max(high.temperatureC - low.temperatureC, 1);
+  const domainMin = low.temperatureC - span * 0.15;
+  const domainMax = high.temperatureC + span * 0.15;
+  const x = (temperature: number) =>
+    54 + ((temperature - domainMin) / (domainMax - domainMin)) * 612;
+  const lowX = x(low.temperatureC);
+  const meanX = x(mean);
+  const highX = x(high.temperatureC);
+  return `<svg viewBox="0 0 720 118" role="img" aria-label="Temperature range from ${low.temperatureC.toFixed(1)} degrees Celsius minimum, through ${mean.toFixed(1)} degrees mean, to ${high.temperatureC.toFixed(1)} degrees maximum">
+    <line x1="54" y1="91" x2="666" y2="91" class="range-track"/>
+    <line x1="${lowX}" y1="91" x2="${highX}" y2="91" class="range-fill"/>
+    <line x1="${lowX}" y1="32" x2="${lowX}" y2="91" class="range-stem"/><text class="range-label" x="${lowX}" y="23" text-anchor="middle">Low ${low.temperatureC.toFixed(1)}°C</text><circle cx="${lowX}" cy="91" r="5" class="range-dot"><title>Low ${low.temperatureC}°C · ${esc(low.provenance.id)}</title></circle>
+    <line x1="${meanX}" y1="49" x2="${meanX}" y2="91" class="range-stem"/><text class="range-label" x="${meanX}" y="43" text-anchor="middle">Mean ${mean.toFixed(1)}°C</text><path d="M ${meanX} 84 l 7 7 -7 7 -7 -7 Z" class="range-mean"><title>Mean ${mean.toFixed(1)}°C · ${citation([low, high]).replace(/<[^>]+>/g, '')}</title></path>
+    <line x1="${highX}" y1="70" x2="${highX}" y2="91" class="range-stem"/><text class="range-label" x="${highX}" y="66" text-anchor="middle">Peak ${high.temperatureC.toFixed(1)}°C</text><circle cx="${highX}" cy="91" r="5" class="range-dot"><title>Peak ${high.temperatureC}°C · ${esc(high.provenance.id)}</title></circle>
+    <text class="range-axis" x="54" y="113">Lower</text><text class="range-axis" x="666" y="113" text-anchor="end">Higher</text>
+  </svg>`;
+}
+
+function thresholdChart(
+  thresholdCount: number,
+  sampleCount: number,
+  threshold: number,
+  readings: Reading[],
+): string {
+  const belowCount = sampleCount - thresholdCount;
+  const aboveWidth = sampleCount ? (thresholdCount / sampleCount) * 620 : 0;
+  return `<div class="threshold-chart" role="img" aria-label="${thresholdCount} of ${sampleCount} samples at or above ${threshold} degrees Celsius; ${belowCount} below the threshold">
+    <div class="threshold-bar"><span class="threshold-above" style="width:${(aboveWidth / 620) * 100}%"></span><span class="threshold-below" style="width:${100 - (aboveWidth / 620) * 100}%"></span></div>
+    <div class="threshold-legend"><span><i class="legend-above"></i>At/above ${threshold}°C: ${thresholdCount} ${citation(thresholdCount ? readings.filter((reading) => reading.temperatureC >= threshold) : readings)}</span><span><i class="legend-below"></i>Below: ${belowCount} ${citation(readings.filter((reading) => reading.temperatureC < threshold))}</span></div>
+  </div>`;
+}
+
+function siteMeanChart(
+  sites: Array<{ name: string; mean: number; readings: Reading[] }>,
+): string {
+  const min = Math.min(...sites.map((site) => site.mean));
+  const max = Math.max(...sites.map((site) => site.mean));
+  const span = Math.max(max - min, 1);
+  return `<div class="site-mean-chart" role="img" aria-label="Mean temperature comparison for the included sites">
+    ${sites
+      .map((site) => {
+        const position = 8 + ((site.mean - min) / span) * 84;
+        return `<div class="site-mean-row"><span class="site-mean-name">${esc(site.name)}</span><span class="site-mean-track"><i style="left:${position}%"></i></span><strong>${site.mean.toFixed(1)}°C ${citation(site.readings)}</strong></div>`;
+      })
+      .join('')}
+  </div>`;
+}
+
 function siteSection(site: Brief['sites'][number], threshold: number): string {
   const readings = [...site.readings].sort(
     (a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp),
@@ -118,7 +167,11 @@ function siteSection(site: Brief['sites'][number], threshold: number): string {
     <div class="site-heading"><div><p class="eyebrow">${site.inferred ? 'SAMPLE LOCATION' : 'SITE'}</p><h2>${esc(site.name)}</h2></div><span class="source-pill ${mock ? 'mock' : 'live'}">${mock ? 'Illustrative fixture' : 'FortyGuard API'}</span></div>
     ${site.inferred ? '<p class="note">Sample fixture location; not found by company search.</p>' : ''}
     <p class="period"><strong>Profile:</strong> ${readings.length} hourly samples across ${esc(durationLabel(readings))}. <span>${esc(formatDate(first.timestamp))} → ${esc(formatDate(last.timestamp))} · UTC</span></p>
-    <div class="chart-panel">${chart(readings, threshold)}</div>
+    <div class="site-charts">
+      <section class="chart-panel trend-panel"><h3>Hourly temperature profile</h3>${chart(readings, threshold)}</section>
+      <section class="chart-panel"><h3>Temperature range</h3>${rangeChart(low, mean, high)}</section>
+      <section class="chart-panel"><h3>Threshold samples</h3>${thresholdChart(thresholdCount, readings.length, threshold, readings)}</section>
+    </div>
     <div class="site-stats">
       <div><span>Low</span><strong>${low.temperatureC.toFixed(1)}°C ${citation([low])}</strong><small>${esc(formatDate(low.timestamp))}</small></div>
       <div><span>Mean</span><strong>${mean.toFixed(1)}°C ${citation(readings)}</strong><small>Across ${readings.length} samples</small></div>
@@ -226,7 +279,7 @@ export async function renderBrief(
     .sort((a, b) => a.mean - b.mean);
   const siteComparison =
     siteMeans.length > 1
-      ? `<section class="comparison"><div class="aurora aurora-wave" aria-hidden="true"><span></span><span></span></div><div class="content"><p class="eyebrow">LOCATION COMPARISON</p><h2>How the included sites compare</h2><p><strong>${esc(siteMeans.at(-1)!.name)}</strong> has the highest mean (${siteMeans.at(-1)!.mean.toFixed(1)}°C ${citation(siteMeans.at(-1)!.readings)}); <strong>${esc(siteMeans[0]!.name)}</strong> has the lowest (${siteMeans[0]!.mean.toFixed(1)}°C ${citation(siteMeans[0]!.readings)}). The mean gap is ${(siteMeans.at(-1)!.mean - siteMeans[0]!.mean).toFixed(1)}°C ${citation([...siteMeans[0]!.readings, ...siteMeans.at(-1)!.readings])}.</p><p class="provenance-intro">This compares only the sites and sample windows included in this brief; it does not rank all company locations.</p></div></section>`
+      ? `<section class="comparison"><div class="aurora aurora-wave" aria-hidden="true"><span></span><span></span></div><div class="content"><p class="eyebrow">LOCATION COMPARISON</p><h2>How the included sites compare</h2>${siteMeanChart(siteMeans)}<p><strong>${esc(siteMeans.at(-1)!.name)}</strong> has the highest mean (${siteMeans.at(-1)!.mean.toFixed(1)}°C ${citation(siteMeans.at(-1)!.readings)}); <strong>${esc(siteMeans[0]!.name)}</strong> has the lowest (${siteMeans[0]!.mean.toFixed(1)}°C ${citation(siteMeans[0]!.readings)}). The mean gap is ${(siteMeans.at(-1)!.mean - siteMeans[0]!.mean).toFixed(1)}°C ${citation([...siteMeans[0]!.readings, ...siteMeans.at(-1)!.readings])}.</p><p class="provenance-intro">This compares only the sites and sample windows included in this brief; it does not rank all company locations.</p></div></section>`
       : '';
   const requests = [...requestGroups.entries()]
     .map(([requestId, readings]) => {
@@ -275,17 +328,17 @@ export async function renderBrief(
     .metric strong{display:block;margin:3px 0;font-size:27px;font-weight:650;line-height:1.16;letter-spacing:-.035em;overflow-wrap:anywhere}
     .metric small,.site-stats small{display:block;color:var(--muted);font-size:9px;line-height:1.5}
     .cite{color:#7a8294;font-size:7px;font-weight:400;overflow-wrap:anywhere;vertical-align:super}
-    .comparison{grid-column:1/-1;position:relative;overflow:hidden;padding:24px 26px;background:var(--soft);border-radius:12px}.comparison .content{max-width:74ch}
-    .site{min-width:0;padding:0 0 23px;border-bottom:1px solid var(--line)}.site-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.site-heading h2{overflow-wrap:anywhere}
+    .comparison{grid-column:1/-1;position:relative;overflow:hidden;padding:24px 26px;background:var(--soft);border-radius:12px}.comparison .content{max-width:74ch}.site-mean-chart{display:grid;gap:10px;margin:14px 0 18px}.site-mean-row{display:grid;grid-template-columns:minmax(100px,180px) minmax(100px,1fr) auto;align-items:center;gap:12px;font-size:10px}.site-mean-name{overflow-wrap:anywhere}.site-mean-track{position:relative;height:2px;background:#d2d9e9}.site-mean-track i{position:absolute;top:50%;width:10px;height:10px;border:2px solid #fff;border-radius:50%;background:var(--blue);transform:translate(-50%,-50%)}.site-mean-row strong{font-size:10px;font-weight:550;white-space:nowrap}
+    .site{grid-column:1/-1;min-width:0;padding:0 0 23px;border-bottom:1px solid var(--line)}.site-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.site-heading h2{overflow-wrap:anywhere}
     .source-pill{flex:none;border-radius:99px;padding:3px 8px;font-size:9px;font-weight:600}.source-pill.mock{background:#edf0f6;color:#515b72}.source-pill.live{background:#e8eefb;color:#354e9d}
     .note{color:#626a79;font-size:10px}.period{margin:10px 0 4px;font-size:11px}.period span{display:block;color:var(--muted);font-size:9px}
-    .chart-panel{margin:10px 0 12px;padding:9px 12px 3px;background:#edf0f6;border-radius:12px}.site svg{display:block;width:100%;height:auto;margin:0;overflow:visible}.axis{fill:#737989;font:10px system-ui,sans-serif}.axis-title{fill:#737989;font:10px system-ui,sans-serif}.axis-line{stroke:#d7dce7;stroke-width:.7}.temperature-line{fill:none;stroke:var(--blue);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.sample-dot{fill:#fff;stroke:var(--blue);stroke-width:1.4}.threshold-line{stroke:#8795c7;stroke-width:1;stroke-dasharray:4 5}.threshold-label{fill:#596ba8;font:9px system-ui,sans-serif}
+    .site-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.chart-panel{min-width:0;margin:0;padding:12px 14px 6px;background:#edf0f6;border-radius:12px}.trend-panel{grid-column:1/-1}.chart-panel h3{margin:0 0 5px;color:#555b68;font-size:11px;font-weight:550}.site svg{display:block;width:100%;height:auto;margin:0;overflow:visible}.axis{fill:#737989;font:10px system-ui,sans-serif}.axis-title{fill:#737989;font:10px system-ui,sans-serif}.axis-line{stroke:#d7dce7;stroke-width:.7}.temperature-line{fill:none;stroke:var(--blue);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.sample-dot{fill:#fff;stroke:var(--blue);stroke-width:1.4}.threshold-line{stroke:#8795c7;stroke-width:1;stroke-dasharray:4 5}.threshold-label{fill:#596ba8;font:9px system-ui,sans-serif}.range-track{stroke:#d2d8e5;stroke-width:4;stroke-linecap:round}.range-fill{stroke:var(--blue);stroke-width:3;stroke-linecap:round}.range-stem{stroke:#8995ba;stroke-width:1;stroke-dasharray:2 3}.range-dot{fill:#fff;stroke:var(--blue);stroke-width:2}.range-mean{fill:var(--blue)}.range-label{fill:#404858;font:11px system-ui,sans-serif}.range-axis{fill:#737989;font:9px system-ui,sans-serif}.threshold-chart{padding:8px 2px 2px}.threshold-bar{display:flex;width:100%;height:22px;overflow:hidden;border-radius:99px;background:#dce2f2}.threshold-above{height:100%;background:var(--blue)}.threshold-below{height:100%;background:#dce2f2}.threshold-legend{display:flex;justify-content:space-between;gap:10px;margin-top:12px;color:#555b68;font-size:9px}.threshold-legend span{min-width:0}.legend-above,.legend-below{display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:var(--blue)}.legend-below{background:#9ba9d5}
     .site-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-top:8px}.site-stats>div{min-width:0;padding:3px 2px}.site-stats strong{display:block;margin:3px 0;font-size:13px;font-weight:580;overflow-wrap:anywhere}
     .reading-details{margin-top:10px;font-size:10px;color:var(--muted)}summary{cursor:pointer}.table-scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:9px;margin-top:8px}td,th{text-align:left;vertical-align:top;border:0;padding:9px 8px}tbody tr:not(:last-child){border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:550}code{font-size:8px;overflow-wrap:anywhere}
     .talking-points,.recommendations{min-width:0;position:relative;overflow:hidden;padding:12px 4px}.talking-points .content{position:relative;z-index:1}.talking-points li,.recommendations li{margin:.38rem 0}.talking-points ul,.recommendations ul{padding-left:17px}.talking-points li::marker,.recommendations li::marker{content:"+  ";color:var(--blue);font-weight:700}
     .sources{grid-column:1/-1;padding-top:6px}.provenance-intro,.disclaimer{font-size:10px;color:var(--muted)}.disclaimer,footer{grid-column:1/-1;padding:4px 2px;color:var(--muted);font-size:9px}footer{border-top:1px solid var(--line);padding-top:10px}
-    @media(max-width:760px){.report{grid-template-columns:1fr;padding:20px;row-gap:25px}.hero,.summary,.metrics-panel,.comparison,.sources,.section-title,.disclaimer,footer{grid-column:1}.hero{min-height:190px;padding:25px 22px}.aurora-hero span{right:-100px}.summary{display:block}.summary-date{text-align:left;margin-top:14px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.site{padding-bottom:17px}}
-    @media print{body{background:#fff;color:#14161f;font-size:9pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}.report{max-width:none;padding:0 8mm;gap:16px 24px;grid-template-columns:repeat(2,minmax(0,1fr))}.hero{min-height:145px;padding:20px 24px}.aurora span{filter:blur(35px);opacity:.42}.summary{padding:4px 0 12px}.metrics{gap:8px}.metric strong{font-size:20px}.chart-panel{padding:6px 8px}.site svg{max-height:135px}.section-title{margin-bottom:-10px}.comparison{padding:15px 18px}details:not([open])>*:not(summary){display:none}.disclaimer,footer{font-size:8pt}}
+    @media(max-width:760px){.report{grid-template-columns:1fr;padding:20px;row-gap:25px}.hero,.summary,.metrics-panel,.comparison,.sources,.section-title,.disclaimer,footer{grid-column:1}.hero{min-height:190px;padding:25px 22px}.aurora-hero span{right:-100px}.summary{display:block}.summary-date{text-align:left;margin-top:14px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.site{padding-bottom:17px}.site-charts{grid-template-columns:1fr}.trend-panel{grid-column:1}.site-mean-row{grid-template-columns:minmax(80px,130px) minmax(70px,1fr) auto;gap:8px}.threshold-legend{flex-direction:column}}
+    @media print{body{background:#fff;color:#14161f;font-size:9pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}.report{max-width:none;padding:0 8mm;gap:16px 24px;grid-template-columns:repeat(2,minmax(0,1fr))}.hero{min-height:145px;padding:20px 24px}.aurora span{filter:blur(35px);opacity:.42}.summary{padding:4px 0 12px}.metrics{gap:8px}.metric strong{font-size:20px}.site-charts{gap:7px}.chart-panel{padding:6px 8px;break-inside:avoid}.trend-panel{grid-column:1/-1}.site svg{max-height:170px}.section-title{margin-bottom:-10px}.comparison{padding:15px 18px}details:not([open])>*:not(summary){display:none}.disclaimer,footer{font-size:8pt}}
   </style>
 </head>
 <body><main class="report">

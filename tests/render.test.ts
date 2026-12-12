@@ -18,6 +18,11 @@ describe('brief renderer', () => {
       const email = await readFile(paths.emailPath, 'utf8');
       expect(html).toContain('Data sources');
       expect(html).toContain('polyline');
+      expect(html.match(/class="chart-panel/g)).toHaveLength(3);
+      expect(html).toContain('Hourly temperature profile');
+      expect(html).toContain('Temperature range');
+      expect(html).toContain('Threshold samples');
+      expect(html).toContain('threshold-chart');
       expect(html).toContain('not found by company search');
       expect(html).toContain('12 hourly samples across 11 hours');
       expect(html).toContain('Sample time (UTC)');
@@ -59,6 +64,7 @@ describe('brief renderer', () => {
       expect(html).toContain('Seattle');
       expect(html).toContain('Tacoma');
       expect(html).toContain('mean gap');
+      expect(html).toContain('site-mean-chart');
       expect(html).toContain(brief.sites[0]!.readings[0]!.provenance.requestId);
     } finally {
       await rm(d, { recursive: true, force: true });
